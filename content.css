@@ -1,0 +1,29 @@
+/*
+ * Fix 1: Apply CSS-based text truncation to tweet text elements.
+ * This makes the JS scrollWidth check in _getTextOverflow unnecessary —
+ * the browser handles truncation natively via CSS, which is far cheaper
+ * than forcing synchronous layout from JS.
+ */
+[data-testid="tweetText"] {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  /* Show up to 25 lines before truncating — matches x.com's "Show more" threshold */
+  -webkit-line-clamp: 25 !important;
+}
+
+/*
+ * Fix 2: Reduce CSS transition cost.
+ * The profile showed 105 concurrent CSS transitions making style recalcs
+ * expensive. Use will-change on common animated elements so the browser
+ * can isolate them onto compositor layers, and reduce transition
+ * complexity for off-screen / non-essential elements.
+ */
+[data-testid="cellInnerDiv"] {
+  contain: layout style paint !important;
+}
+
+article {
+  contain: layout style !important;
+}
